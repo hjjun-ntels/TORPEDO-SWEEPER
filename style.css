@@ -1,0 +1,338 @@
+:root {
+  --cell: 36px;
+  --sonar: #4ff5ff;
+  --lcd: #3dffa0;
+  --brass-light: #e3c27a;
+  --brass-dark: #7a5a22;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: #cfefff;
+  font-family: "Share Tech Mono", ui-monospace, Consolas, monospace;
+  user-select: none;
+  background: radial-gradient(ellipse at 50% -10%, #0e5f86 0%, #06324f 25%, #031a2e 55%, #01060d 100%);
+}
+
+/* ---------- 배경 효과 ---------- */
+.light-rays {
+  position: fixed;
+  inset: -20% -10% 30% -10%;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    100deg,
+    rgba(140, 220, 255, 0) 0px,
+    rgba(140, 220, 255, 0.07) 40px,
+    rgba(140, 220, 255, 0) 90px,
+    rgba(140, 220, 255, 0) 160px
+  );
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+  animation: sway 12s ease-in-out infinite alternate;
+}
+
+@keyframes sway {
+  from { transform: translateX(-3%) skewX(-4deg); }
+  to   { transform: translateX(3%) skewX(4deg); }
+}
+
+.bubbles {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.bubbles span {
+  position: absolute;
+  bottom: -30px;
+  border-radius: 50%;
+  border: 1px solid rgba(180, 240, 255, 0.45);
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.55), rgba(160, 230, 255, 0.06) 60%);
+  animation: rise linear infinite;
+}
+
+@keyframes rise {
+  0%   { transform: translate(0, 0); opacity: 0; }
+  10%  { opacity: 0.8; }
+  100% { transform: translate(var(--drift), -115vh); opacity: 0; }
+}
+
+/* ---------- 레이아웃 ---------- */
+.game {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.title {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+}
+
+.title-main {
+  font-size: 44px;
+  letter-spacing: 10px;
+  color: var(--sonar);
+  text-shadow: 0 0 8px rgba(79, 245, 255, 0.8), 0 0 30px rgba(79, 245, 255, 0.35);
+}
+
+.title-sub {
+  margin-top: 6px;
+  font-size: 16px;
+  letter-spacing: 9px;
+  color: #7fb8d4;
+}
+
+/* 잠수함 선체 느낌의 패널 */
+.hull {
+  position: relative;
+  padding: 20px;
+  border-radius: 16px;
+  border: 2px solid #2f4c60;
+  background:
+    radial-gradient(circle at 10px 10px, #6d8798 2px, transparent 3px),
+    radial-gradient(circle at calc(100% - 10px) 10px, #6d8798 2px, transparent 3px),
+    radial-gradient(circle at 10px calc(100% - 10px), #6d8798 2px, transparent 3px),
+    radial-gradient(circle at calc(100% - 10px) calc(100% - 10px), #6d8798 2px, transparent 3px),
+    linear-gradient(160deg, #1f3342 0%, #101d27 60%, #0a141b 100%);
+  box-shadow:
+    0 0 0 1px #000,
+    0 25px 70px rgba(0, 0, 0, 0.75),
+    0 0 45px rgba(79, 245, 255, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+/* 음파 탐지기 LCD */
+.display {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 86px;
+  padding: 4px 10px 6px;
+  border-radius: 6px;
+  background: #011410;
+  border: 2px solid #0b2a22;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.9), 0 0 0 1px #2f4c60;
+  color: var(--lcd);
+  font-size: 30px;
+  letter-spacing: 3px;
+  text-shadow: 0 0 6px rgba(61, 255, 160, 0.85);
+}
+
+.display-label {
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: #2f9e6b;
+  text-shadow: none;
+}
+
+/* 현창(포트홀) 모양 리셋 버튼 */
+.porthole {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+  border: 5px solid var(--brass-dark);
+  background: radial-gradient(circle at 35% 30%, #6fd3ff 0%, #145b82 45%, #062538 100%);
+  box-shadow:
+    0 0 0 2px var(--brass-light),
+    0 0 0 4px #3a2a10,
+    inset 0 0 10px rgba(0, 0, 0, 0.7),
+    0 0 18px rgba(79, 245, 255, 0.25);
+  transition: transform 0.1s, filter 0.2s;
+}
+
+.porthole:hover {
+  filter: brightness(1.15);
+}
+
+.porthole:active {
+  transform: scale(0.94);
+}
+
+/* ---------- 보드 ---------- */
+.board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--cell));
+  gap: 3px;
+  padding: 8px;
+  border-radius: 10px;
+  overflow: hidden;
+  background:
+    linear-gradient(rgba(79, 245, 255, 0.05) 1px, transparent 1px) 0 0 / 20px 20px,
+    linear-gradient(90deg, rgba(79, 245, 255, 0.05) 1px, transparent 1px) 0 0 / 20px 20px,
+    #020c14;
+  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.9), 0 0 0 2px #0a1a24;
+}
+
+/* 회전하는 소나 스윕 */
+.board::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 200%;
+  height: 200%;
+  pointer-events: none;
+  background: conic-gradient(from 0deg, rgba(79, 245, 255, 0.16), rgba(79, 245, 255, 0) 60deg);
+  transform: translate(-50%, -50%);
+  animation: sweep 5s linear infinite;
+  mix-blend-mode: screen;
+}
+
+@keyframes sweep {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+.cell {
+  width: var(--cell);
+  height: var(--cell);
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+  font-size: 20px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.cell svg {
+  width: 72%;
+  height: 72%;
+}
+
+/* 닫힌 칸: 금속 해치 */
+.cell.hidden {
+  background: linear-gradient(145deg, #2c5a75 0%, #1a3a4f 55%, #132b3b 100%);
+  box-shadow:
+    inset 1px 1px 0 rgba(170, 230, 255, 0.35),
+    inset -2px -2px 0 rgba(0, 0, 0, 0.5);
+}
+
+.cell.hidden:hover {
+  background: linear-gradient(145deg, #36708f 0%, #1f4760 55%, #163245 100%);
+}
+
+.cell.hidden.pressed {
+  background: #0c2333;
+  box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.7);
+}
+
+/* 열린 칸 */
+.cell.revealed {
+  cursor: default;
+  background: rgba(6, 28, 42, 0.9);
+  box-shadow: inset 0 0 0 1px rgba(79, 245, 255, 0.08);
+}
+
+.n1 { color: #4fc3ff; }
+.n2 { color: #3dffa0; }
+.n3 { color: #ff6b6b; }
+.n4 { color: #b48cff; }
+.n5 { color: #ffb347; }
+.n6 { color: #4ff5ff; }
+.n7 { color: #ff7ad9; }
+.n8 { color: #e6e6e6; }
+
+.cell.revealed[class*="n"] {
+  text-shadow: 0 0 7px currentColor;
+}
+
+/* 기뢰 */
+.cell.mine {
+  color: #5e7180;
+  background: rgba(6, 28, 42, 0.9);
+}
+
+.cell.exploded {
+  color: #2a0500;
+  background: radial-gradient(circle, #ffd27a 0%, #ff5a2a 35%, #8f0d06 80%);
+  box-shadow: 0 0 18px rgba(255, 90, 42, 0.9);
+  animation: blast 0.7s ease-out;
+}
+
+@keyframes blast {
+  0%   { transform: scale(1.6); filter: brightness(2.5); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+
+/* 잘못 꽂은 부표 */
+.cell.wrong-flag {
+  position: relative;
+  background: rgba(60, 10, 14, 0.9);
+}
+
+.cell.wrong-flag::after {
+  content: "✕";
+  position: absolute;
+  color: #ff3b4e;
+  font-size: 26px;
+  text-shadow: 0 0 6px #ff3b4e;
+}
+
+/* 보드 전체 상태 */
+.board.lost {
+  animation: shake 0.45s;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-5px, 2px); }
+  40% { transform: translate(5px, -2px); }
+  60% { transform: translate(-3px, 1px); }
+  80% { transform: translate(3px, -1px); }
+}
+
+.board.won .cell.revealed {
+  box-shadow: inset 0 0 0 1px rgba(79, 245, 255, 0.35);
+}
+
+/* ---------- 상태 메시지 ---------- */
+.status {
+  margin: 14px 0 0;
+  min-height: 1.2em;
+  text-align: center;
+  font-size: 15px;
+  letter-spacing: 1px;
+  color: #7fb8d4;
+}
+
+.status.win {
+  color: var(--sonar);
+  text-shadow: 0 0 8px rgba(79, 245, 255, 0.7);
+}
+
+.status.lose {
+  color: #ff6b6b;
+  text-shadow: 0 0 8px rgba(255, 80, 80, 0.6);
+}
+
+.help {
+  margin: 0;
+  font-size: 13px;
+  color: #5c8aa3;
+}

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deep Sea Minesweeper</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- 배경: 빛줄기와 기포 -->
+  <div class="light-rays" aria-hidden="true"></div>
+  <div class="bubbles" id="bubbles" aria-hidden="true"></div>
+
+  <main class="game">
+    <h1 class="title">
+      <span class="title-main">DEEP SEA</span>
+      <span class="title-sub">TORPEDOSWEEPER</span>
+    </h1>
+
+    <section class="hull">
+      <header class="panel">
+        <div class="display" title="남은 기뢰">
+          <span class="display-label">TORPEDOES</span>
+          <span id="mine-counter">010</span>
+        </div>
+        <button id="reset" class="porthole" type="button" title="새 게임 (F2)" aria-label="새 게임">🤿</button>
+        <div class="display" title="경과 시간">
+          <span class="display-label">TIME</span>
+          <span id="timer">000</span>
+        </div>
+      </header>
+
+      <div id="board" class="board" role="grid" aria-label="지뢰찾기 보드"></div>
+
+      <p id="status" class="status" aria-live="polite">수중 음파 탐지 대기 중...</p>
+    </section>
+
+    <p class="help">
+      좌클릭: 열기 · 우클릭: 부표 표시 · 양쪽 클릭(또는 휠 클릭): 주변 열기 · F2: 새 게임
+    </p>
+  </main>
+
+  <!-- 아이콘 -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="icon-mine" viewBox="0 0 32 32">
+      <g stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+        <line x1="16" y1="3" x2="16" y2="29" />
+        <line x1="3" y1="16" x2="29" y2="16" />
+        <line x1="6.8" y1="6.8" x2="25.2" y2="25.2" />
+        <line x1="25.2" y1="6.8" x2="6.8" y2="25.2" />
+      </g>
+      <g fill="currentColor">
+        <circle cx="16" cy="3" r="2.2" /><circle cx="16" cy="29" r="2.2" />
+        <circle cx="3" cy="16" r="2.2" /><circle cx="29" cy="16" r="2.2" />
+        <circle cx="6.8" cy="6.8" r="2" /><circle cx="25.2" cy="25.2" r="2" />
+        <circle cx="25.2" cy="6.8" r="2" /><circle cx="6.8" cy="25.2" r="2" />
+        <circle cx="16" cy="16" r="9.5" />
+      </g>
+      <circle cx="12.8" cy="12.8" r="2.8" fill="#fff" opacity="0.45" />
+    </symbol>
+    <symbol id="icon-flag" viewBox="0 0 32 32">
+      <line x1="13" y1="4" x2="13" y2="24" stroke="#d8efff" stroke-width="2.2" stroke-linecap="round" />
+      <path d="M14 4 L27 9.5 L14 15 Z" fill="#ff4d5e" />
+      <ellipse cx="14" cy="24.5" rx="9" ry="4" fill="#ffb020" />
+      <path d="M5 24.5 a9 4 0 0 0 18 0 Z" fill="#c96f00" />
+    </symbol>
+  </svg>
+
+  <script src="game.js"></script>
+</body>
+</html>
