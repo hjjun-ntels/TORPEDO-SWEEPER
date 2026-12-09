@@ -10,6 +10,7 @@ const mineCounterEl = document.getElementById("mine-counter");
 const timerEl = document.getElementById("timer");
 const resetBtn = document.getElementById("reset");
 const statusEl = document.getElementById("status");
+const modeBtn = document.getElementById("mode-toggle");
 
 const FACE = { idle: "🤿", tense: "😮", won: "😎", lost: "😵" };
 
@@ -23,6 +24,7 @@ let startTime = 0;
 // ---------- 초기화 ----------
 function init() {
   stopTimer();
+  cancelTouch();
   state = "ready";
   revealedCount = 0;
   flagCount = 0;
@@ -293,7 +295,7 @@ function resetMouse() {
 boardEl.addEventListener("contextmenu", (e) => e.preventDefault());
 
 boardEl.addEventListener("mousedown", (e) => {
-  if (isOver()) return;
+  if (isTouchEcho() || isOver()) return;
   if (e.button === 0) leftDown = true;
   else if (e.button === 2) rightDown = true;
   else if (e.button === 1) {
@@ -313,6 +315,7 @@ boardEl.addEventListener("mousemove", (e) => {
 boardEl.addEventListener("mouseleave", clearPressed);
 
 document.addEventListener("mouseup", (e) => {
+  if (isTouchEcho()) return;
   const index = cellIndexFrom(e.target);
 
   if (chording) {
@@ -333,6 +336,129 @@ document.addEventListener("mouseup", (e) => {
     clearPressed();
   }
 });
+
+// ---------- 터치 입력 ----------
+// 탭: 열기 (부표 모드에서는 부표), 길게 누르기: 부표 (부표 모드에서는 열기), 숫자 칸 탭: 주변 열기
+const LONG_PRESS_MS = 350;
+const MOVE_TOLERANCE_PX = 10;
+
+let flagMode = false;
+let touch = null; // { id, index, x, y, timer, done }
+let lastTouchTime = 0;
+
+// 터치 뒤에 브라우저가 흉내 내는 마우스 이벤트는 무시한다
+function isTouchEcho() {
+  return Date.now() - lastTouchTime < 800;
+}
+
+function findTouch(list, id) {
+  for (const t of list) if (t.identifier === id) return t;
+  return null;
+}
+
+function setFlagMode(on) {
+  flagMode = on;
+  modeBtn.setAttribute("aria-pressed", String(on));
+}
+
+function showTouchPressed(index) {
+  clearPressed();
+  const cell = cells[index];
+  const targets = cell.revealed ? (cell.adj > 0 ? neighbors(index) : []) : [index];
+  for (const i of targets) {
+    const c = cells[i];
+    if (!c.revealed && !c.flagged) c.el.classList.add("pressed");
+  }
+}
+
+function cancelTouch() {
+  if (!touch) return;
+  clearTimeout(touch.timer);
+  touch = null;
+  clearPressed();
+  if (!isOver()) setFace("idle");
+}
+
+function tap(index) {
+  const cell = cells[index];
+  if (cell.revealed) chord(index);
+  else if (flagMode) toggleFlag(index);
+  else reveal(index);
+}
+
+function longPress() {
+  if (!touch) return;
+  touch.done = true;
+  clearPressed();
+  const index = touch.index;
+  if (cells[index].revealed) return;
+
+  if (flagMode) reveal(index);
+  else toggleFlag(index);
+  if (navigator.vibrate) navigator.vibrate(30);
+}
+
+boardEl.addEventListener(
+  "touchstart",
+  (e) => {
+    e.preventDefault(); // 확대, 텍스트 선택, 길게 누르기 메뉴, 흉내 마우스 이벤트 막기
+    lastTouchTime = Date.now();
+
+    // 두 손가락 이상이면 진행 중인 입력을 취소
+    if (e.touches.length > 1) {
+      cancelTouch();
+      return;
+    }
+    if (isOver()) return;
+
+    const t = e.changedTouches[0];
+    const index = cellIndexFrom(t.target);
+    if (index === -1) return;
+
+    touch = {
+      id: t.identifier,
+      index,
+      x: t.clientX,
+      y: t.clientY,
+      done: false,
+      timer: setTimeout(longPress, LONG_PRESS_MS),
+    };
+    setFace("tense");
+    showTouchPressed(index);
+  },
+  { passive: false }
+);
+
+boardEl.addEventListener(
+  "touchmove",
+  (e) => {
+    e.preventDefault();
+    if (!touch) return;
+    const t = findTouch(e.changedTouches, touch.id);
+    if (t && Math.hypot(t.clientX - touch.x, t.clientY - touch.y) > MOVE_TOLERANCE_PX) {
+      cancelTouch(); // 손가락이 미끄러지면 아무것도 하지 않는다
+    }
+  },
+  { passive: false }
+);
+
+boardEl.addEventListener(
+  "touchend",
+  (e) => {
+    e.preventDefault();
+    lastTouchTime = Date.now();
+    if (!touch || !findTouch(e.changedTouches, touch.id)) return;
+
+    const { index, done } = touch;
+    cancelTouch();
+    if (!done) tap(index);
+  },
+  { passive: false }
+);
+
+boardEl.addEventListener("touchcancel", cancelTouch);
+
+modeBtn.addEventListener("click", () => setFlagMode(!flagMode));
 
 resetBtn.addEventListener("click", init);
 

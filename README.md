@@ -1,4 +1,4 @@
-# Deep Sea Minesweeper
+# Deep Sea Torpedo-sweeper
 
 심해 기뢰밭을 테마로 한 브라우저 지뢰찾기 게임입니다. 설치 없이 브라우저에서 바로 플레이할 수 있습니다.
 

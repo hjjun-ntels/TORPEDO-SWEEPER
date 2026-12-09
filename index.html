@@ -35,11 +35,18 @@
 
       <div id="board" class="board" role="grid" aria-label="지뢰찾기 보드"></div>
 
+      <!-- 터치 기기에서만 보이는 탭 모드 전환 버튼 -->
+      <button id="mode-toggle" class="mode-toggle" type="button" aria-pressed="false" aria-label="부표 모드">
+        <span class="mode-opt mode-dig">탐색</span>
+        <span class="mode-opt mode-flag">부표</span>
+      </button>
+
       <p id="status" class="status" aria-live="polite">수중 음파 탐지 대기 중...</p>
     </section>
 
     <p class="help">
-      좌클릭: 열기 · 우클릭: 부표 표시 · 양쪽 클릭(또는 휠 클릭): 주변 열기 · F2: 새 게임
+      <span class="help-mouse">좌클릭: 열기 · 우클릭: 부표 표시 · 양쪽 클릭(또는 휠 클릭): 주변 열기 · F2: 새 게임</span>
+      <span class="help-touch">탭: 열기 · 길게 누르기: 부표 표시 · 숫자 칸 탭: 주변 열기 · 부표 모드에서는 탭과 길게 누르기가 서로 바뀝니다</span>
     </p>
   </main>
 
